@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Trade Management System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="mb-4"><i class="bi bi-speedometer2"></i> Dashboard</h1>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row">
+        {% if user.can_create_order %}
+        <div class="col-md-3">
+            <div class="card stat-card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2">My Orders</h6>
+                            <h2 class="card-title mb-0">{{ my_orders_count|default:0 }}</h2>
+                        </div>
+                        <i class="bi bi-cart3 fs-1"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2">Pending Approval</h6>
+                            <h2 class="card-title mb-0">{{ pending_orders|default:0 }}</h2>
+                        </div>
+                        <i class="bi bi-clock-history fs-1"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if user.can_approve_order %}
+        <div class="col-md-3">
+            <div class="card stat-card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2">Awaiting Approval</h6>
+                            <h2 class="card-title mb-0">{{ orders_pending_approval|default:0 }}</h2>
+                        </div>
+                        <i class="bi bi-check-circle fs-1"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="col-md-3">
+            <div class="card stat-card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2">Portfolios</h6>
+                            <h2 class="card-title mb-0">{{ total_portfolios|default:0 }}</h2>
+                        </div>
+                        <i class="bi bi-briefcase fs-1"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Portfolio Summary -->
+    {% if total_portfolio_value %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-graph-up"></i> Portfolio Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <h6 class="text-muted">Total Invested</h6>
+                            <h3>${{ total_invested|floatformat:2 }}</h3>
+                        </div>
+                        <div class="col-md-4">
+                            <h6 class="text-muted">Current Value</h6>
+                            <h3>${{ total_portfolio_value|floatformat:2 }}</h3>
+                        </div>
+                        <div class="col-md-4">
+                            <h6 class="text-muted">Total P&L</h6>
+                            <h3 class="{% if total_pnl >= 0 %}pnl-positive{% else %}pnl-negative{% endif %}">
+                                ${{ total_pnl|floatformat:2 }}
+                            </h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Recent Orders -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5><i class="bi bi-list"></i> Recent Orders</h5>
+                    {% if user.can_create_order %}
+                    <a href="{% url 'order_create' %}" class="btn btn-primary btn-sm">
+                        <i class="bi bi-plus-circle"></i> New Order
+                    </a>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    {% if recent_orders %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Stock</th>
+                                    <th>Type</th>
+                                    <th>Side</th>
+                                    <th>Quantity</th>
+                                    <th>Price</th>
+                                    <th>Status</th>
+                                    <th>Created By</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in recent_orders %}
+                                <tr>
+                                    <td><a href="{% url 'order_detail' order.pk %}">{{ order.order_id }}</a></td>
+                                    <td><strong>{{ order.stock.symbol }}</strong></td>
+                                    <td>{{ order.get_order_type_display }}</td>
+                                    <td><span class="badge {% if order.order_side == 'BUY' %}bg-success{% else %}bg-danger{% endif %}">{{ order.order_side }}</span></td>
+                                    <td>{{ order.quantity }}</td>
+                                    <td>${{ order.price|default:"-"|floatformat:2 }}</td>
+                                    <td>
+                                        <span class="badge
+                                            {% if order.status == 'PENDING_APPROVAL' %}bg-warning
+                                            {% elif order.status == 'APPROVED' %}bg-success
+                                            {% elif order.status == 'REJECTED' %}bg-danger
+                                            {% else %}bg-secondary{% endif %}">
+                                            {{ order.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>{{ order.created_by.username }}</td>
+                                    <td>{{ order.created_at|date:"M d, Y H:i" }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center">No orders found.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

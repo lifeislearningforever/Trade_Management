@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}Order {{ order.order_id }} - Trade Management System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-3">
+        <div class="col-12">
+            <h2><i class="bi bi-file-text"></i> Order Details</h2>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Order Information</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <tr>
+                            <th width="30%">Order ID:</th>
+                            <td>{{ order.order_id }}</td>
+                        </tr>
+                        <tr>
+                            <th>Stock:</th>
+                            <td><strong>{{ order.stock.symbol }} - {{ order.stock.name }}</strong></td>
+                        </tr>
+                        <tr>
+                            <th>Order Type:</th>
+                            <td>{{ order.get_order_type_display }}</td>
+                        </tr>
+                        <tr>
+                            <th>Side:</th>
+                            <td><span class="badge {% if order.order_side == 'BUY' %}bg-success{% else %}bg-danger{% endif %}">{{ order.order_side }}</span></td>
+                        </tr>
+                        <tr>
+                            <th>Quantity:</th>
+                            <td>{{ order.quantity }}</td>
+                        </tr>
+                        <tr>
+                            <th>Price:</th>
+                            <td>${{ order.price|default:"-"|floatformat:2 }}</td>
+                        </tr>
+                        {% if order.stop_price %}
+                        <tr>
+                            <th>Stop Price:</th>
+                            <td>${{ order.stop_price|floatformat:2 }}</td>
+                        </tr>
+                        {% endif %}
+                        <tr>
+                            <th>Status:</th>
+                            <td>
+                                <span class="badge
+                                    {% if order.status == 'PENDING_APPROVAL' %}bg-warning
+                                    {% elif order.status == 'APPROVED' %}bg-success
+                                    {% elif order.status == 'REJECTED' %}bg-danger
+                                    {% else %}bg-secondary{% endif %}">
+                                    {{ order.get_status_display }}
+                                </span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Created By:</th>
+                            <td>{{ order.created_by.username }} ({{ order.created_by.get_role_display }})</td>
+                        </tr>
+                        <tr>
+                            <th>Created At:</th>
+                            <td>{{ order.created_at|date:"M d, Y H:i" }}</td>
+                        </tr>
+                        {% if order.approved_by %}
+                        <tr>
+                            <th>Approved By:</th>
+                            <td>{{ order.approved_by.username }} at {{ order.approved_at|date:"M d, Y H:i" }}</td>
+                        </tr>
+                        {% endif %}
+                        {% if order.rejection_reason %}
+                        <tr>
+                            <th>Rejection Reason:</th>
+                            <td class="text-danger">{{ order.rejection_reason }}</td>
+                        </tr>
+                        {% endif %}
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Actions</h5>
+                </div>
+                <div class="card-body">
+                    {% if order.can_be_cancelled and order.created_by == user %}
+                    <a href="{% url 'order_cancel' order.pk %}" class="btn btn-danger w-100 mb-2">
+                        <i class="bi bi-x-circle"></i> Cancel Order
+                    </a>
+                    {% endif %}
+                    {% if order.is_pending_approval and user.can_approve_order and order.created_by != user %}
+                    <a href="{% url 'order_approve' order.pk %}" class="btn btn-success w-100 mb-2">
+                        <i class="bi bi-check-circle"></i> Approve/Reject
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'order_list' %}" class="btn btn-secondary w-100">
+                        <i class="bi bi-arrow-left"></i> Back to Orders
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

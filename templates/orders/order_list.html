@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}My Orders - Trade Management System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-3">
+        <div class="col-12">
+            <h2><i class="bi bi-list-ul"></i> My Orders</h2>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-body">
+            {% if orders %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Stock</th>
+                            <th>Type</th>
+                            <th>Side</th>
+                            <th>Quantity</th>
+                            <th>Price</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td><a href="{% url 'order_detail' order.pk %}">{{ order.order_id }}</a></td>
+                            <td><strong>{{ order.stock.symbol }}</strong></td>
+                            <td>{{ order.get_order_type_display }}</td>
+                            <td><span class="badge {% if order.order_side == 'BUY' %}bg-success{% else %}bg-danger{% endif %}">{{ order.order_side }}</span></td>
+                            <td>{{ order.quantity }}</td>
+                            <td>${{ order.price|default:"-"|floatformat:2 }}</td>
+                            <td>
+                                <span class="badge
+                                    {% if order.status == 'PENDING_APPROVAL' %}bg-warning
+                                    {% elif order.status == 'APPROVED' %}bg-success
+                                    {% elif order.status == 'REJECTED' %}bg-danger
+                                    {% else %}bg-secondary{% endif %}">
+                                    {{ order.get_status_display }}
+                                </span>
+                            </td>
+                            <td>{{ order.created_at|date:"M d, Y H:i" }}</td>
+                            <td>
+                                <a href="{% url 'order_detail' order.pk %}" class="btn btn-sm btn-info"><i class="bi bi-eye"></i></a>
+                                {% if order.can_be_cancelled %}
+                                <a href="{% url 'order_cancel' order.pk %}" class="btn btn-sm btn-danger"><i class="bi bi-x-circle"></i></a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-center text-muted">No orders found. <a href="{% url 'order_create' %}">Create your first order</a></p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

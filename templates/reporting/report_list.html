@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Reports - Trade Management System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-3">
+        <div class="col-12">
+            <h2><i class="bi bi-file-text"></i> Reports</h2>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            {% if reports %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th>Generated</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for report in reports %}
+                        <tr>
+                            <td>{{ report.title }}</td>
+                            <td>{{ report.get_report_type_display }}</td>
+                            <td>
+                                <span class="badge
+                                    {% if report.status == 'COMPLETED' %}bg-success
+                                    {% elif report.status == 'PENDING' %}bg-warning
+                                    {% elif report.status == 'FAILED' %}bg-danger
+                                    {% else %}bg-info{% endif %}">
+                                    {{ report.get_status_display }}
+                                </span>
+                            </td>
+                            <td>{{ report.created_at|date:"M d, Y H:i" }}</td>
+                            <td>
+                                {% if report.file_path %}
+                                <a href="{{ report.file_path.url }}" class="btn btn-sm btn-primary">
+                                    <i class="bi bi-download"></i> Download
+                                </a>
+                                {% else %}
+                                -
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-center text-muted">No reports generated yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

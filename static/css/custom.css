@@ -1,0 +1,86 @@
+/* Custom CSS for Trade Management System */
+
+:root {
+    --primary-color: #0d6efd;
+    --success-color: #198754;
+    --danger-color: #dc3545;
+    --warning-color: #ffc107;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f8f9fa;
+}
+
+.card {
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    border: none;
+    margin-bottom: 1.5rem;
+}
+
+.card-header {
+    background-color: #fff;
+    border-bottom: 1px solid #dee2e6;
+    font-weight: 600;
+}
+
+.table {
+    background-color: white;
+}
+
+.badge-maker {
+    background-color: #0dcaf0;
+}
+
+.badge-checker {
+    background-color: #20c997;
+}
+
+.badge-admin {
+    background-color: #6610f2;
+}
+
+.status-badge {
+    padding: 0.35rem 0.65rem;
+    font-size: 0.875rem;
+}
+
+.stat-card {
+    transition: transform 0.2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+}
+
+.login-container {
+    max-width: 450px;
+    margin: 100px auto;
+}
+
+.login-card {
+    border-radius: 10px;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+.order-status-pending {
+    color: #ffc107;
+}
+
+.order-status-approved {
+    color: #198754;
+}
+
+.order-status-rejected {
+    color: #dc3545;
+}
+
+.pnl-positive {
+    color: #198754;
+    font-weight: 600;
+}
+
+.pnl-negative {
+    color: #dc3545;
+    font-weight: 600;
+}
